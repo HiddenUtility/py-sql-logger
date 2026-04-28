@@ -16,4 +16,5 @@ __all__ = [
     'SqlLogLevel',
     'SqlLoggerRecords',
     'SqlLoggerRecord',
+    'AsyncSqlLogger'
 ]
