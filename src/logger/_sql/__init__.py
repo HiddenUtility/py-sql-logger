@@ -1,13 +1,18 @@
 from ._logger import (
     SqlLogger,
-    SqlLoggerWriteRecord,
-    SqlLoggerReadRecords,
-    SqlLoggerReadRecord,
+    SqlLoggerRequestRecord,
+    SqlLoggerRecords,
+    SqlLogLevel,
+)
+
+from ._async_logging import (
+    AsyncSqlLogger
 )
 
 __all__ = [
     'SqlLogger',
-    'SqlLoggerWriteRecord',
-    'SqlLoggerReadRecords',
-    'SqlLoggerReadRecord',
+    'SqlLoggerRequestRecord',
+    'SqlLoggerRecords',
+    'SqlLogLevel',
+    'AsyncSqlLogger'
 ]

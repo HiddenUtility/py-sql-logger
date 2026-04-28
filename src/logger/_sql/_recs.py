@@ -1,7 +1,13 @@
 from datetime import datetime
 
-from pydantic import (BaseModel, Field, AliasChoices,
-                      ConfigDict, alias_generators, field_validator)
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    alias_generators,
+    field_validator,
+    field_serializer,
+)
+
 
 class _RecordBase(BaseModel):
 
@@ -14,7 +20,7 @@ class _RecordBase(BaseModel):
     )
 
 
-class SqlLoggerWriteRecord(_RecordBase):
+class SqlLoggerRequestRecord(_RecordBase):
     """サンプル"""
     id: str = ''
     name: str = ''
@@ -26,15 +32,23 @@ class SqlLoggerWriteRecord(_RecordBase):
     value: float | None = None
 
 
-class SqlLoggerRecord(SqlLoggerWriteRecord):
-    """サンプル"""
-    level: str
-
-class SqlLoggerReadRecord(SqlLoggerRecord):
+class SqlLoggerRecord(SqlLoggerRequestRecord):
     """サンプル"""
     timestamp: datetime
+    level: str
 
-class SqlLoggerReadRecords(_RecordBase):
+    @field_serializer('timestamp')
+    def serialize_timestamp(self, value: datetime) -> str:
+        return value.isoformat()
+
+    @field_validator('timestamp')
+    def validate_timestamp(cls, value: datetime | str) -> datetime:
+        if isinstance(value, str):
+            return datetime.fromisoformat(value)
+        return value
+
+
+class SqlLoggerRecords(_RecordBase):
     """サンプル"""
     total: int
-    data: list[SqlLoggerReadRecord]
+    data: list[SqlLoggerRecord]

@@ -1,7 +1,7 @@
 from enum import Enum, auto
 
 
-class LogLevel(Enum):
+class SqlLogLevel(Enum):
     """ログレベル
 
     emerg : 実行不可能なエラー
@@ -48,7 +48,6 @@ DATE_LABEL_PATTERN_PURE = r"%Y-%m-%d"
 DATE_LABEL_PATTERN_SLASH = r"%Y/%m/%d"
 
 
-
 SLQ_CREATE_TABLE = '''
 CREATE TABLE logs (
     timestamp DATETIME DEFAULT (datetime('now', '+9 hours')),
@@ -62,7 +61,20 @@ CREATE TABLE logs (
     path TEXT DEFAULT '',
     msg TEXT DEFAULT ''
 );
+
 '''
+# -- 複合インデックス群（timestamp を先頭に）
+SQL_ADD_INDEX_LEVEL = 'CREATE INDEX idx_logs_ts_level  ON logs(timestamp, level);'
+# -- CREATE INDEX idx_logs_ts_id     ON logs(timestamp, id);
+# -- CREATE INDEX idx_logs_ts_name   ON logs(timestamp, name);
+# -- CREATE INDEX idx_logs_ts_status ON logs(timestamp, status);
+# -- CREATE INDEX idx_logs_ts_label  ON logs(timestamp, label);
+# -- CREATE INDEX idx_logs_ts_path   ON logs(timestamp, path);
+
+INIT_QUERIES = [
+    SLQ_CREATE_TABLE,
+    SQL_ADD_INDEX_LEVEL
+]
 
 __all__ = [
     name for name in dir() if not name.startswith('_')

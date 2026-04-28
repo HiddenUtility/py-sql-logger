@@ -1,62 +1,58 @@
 from __future__ import annotations
-from asyncio import Lock
+from asyncio import Lock, to_thread
 from pathlib import Path
 
 
 from ._logger import (
     SqlLogger,
-    SqlLoggerWriteRecord,
-    SqlLoggerReadRecords,
-    SqlLoggerReadRecord,
+    SqlLoggerRequestRecord,
+    SqlLoggerRecords,
+    SqlLoggerRecord,
+
 )
 
-class AsyncBaseModelLogger():
+
+class AsyncSqlLogger():
     """async lock ありの `SimpleBaseModelLogger`
     """
 
     def __init__(self,
                  data_path: Path,
+                 debug=False,
                  ):
 
-        self._logger = SqlLogger(data_path=data_path)
+        self._logger = SqlLogger(data_path=data_path, debug=debug)
         self._lock = Lock()
+
+    @property
+    def base_logger(self) -> SqlLogger:
+        """同期処理で使用したい場合"""
+        return self._logger
 
     @staticmethod
     def conv_exception(e: Exception | str) -> str:
         return SqlLogger.conv_exception(e)
 
-    async def get_recs(self,limit: int | None = None) -> SqlLoggerReadRecords:
-        """if you use `BaseModelLoggerWriteRecord` when you write log.
+    async def get_recs(self, limit: int | None = None) -> SqlLoggerRecords:
 
-        Example:
-            logger = BaseModelLogger(Path('logs'))
-            logger.info(BaseModelLoggerWriteRecord())
-            recs = logger.get_sample_models()
-        """
         async with self._lock:
-            return self._logger.get_recs(limit=limit)
+            return await to_thread(self._logger.get_recs, limit=limit)
 
-    async def get_models(self, limit: int | None = None) -> list[SqlLoggerReadRecord]:
-        """if you use `BaseModelLoggerWriteRecord` when you write log.
+    async def get_models(self, limit: int | None = None) -> list[SqlLoggerRecord]:
 
-        Example:
-            logger = BaseModelLogger(Path('logs'))
-            logger.info(BaseModelLoggerWriteRecord())
-            recs = logger.get_sample_models()
-        """
         async with self._lock:
-            return self._logger.get_models(limit=limit)
+            return await to_thread(self._logger.get_models, limit=limit)
 
     async def info(self,
-             id: str = '',
-             name: str = '',
-             label:str = '',
-             msg: str = '',
-             status: str = '',
-             path: str = '',
-             count: int | None = None,
-             value: float | None = None,
-             model: SqlLoggerWriteRecord| None = None,
+                   id: str = '',
+                   name: str = '',
+                   label: str = '',
+                   msg: str = '',
+                   status: str = '',
+                   path: str = '',
+                   count: int | None = None,
+                   value: float | None = None,
+                   model: SqlLoggerRequestRecord | None = None,
                    ) -> None:
         """一般レベルで書き込み
 
@@ -65,7 +61,8 @@ class AsyncBaseModelLogger():
             out (bool, optional): ファイルとして出力する。. Defaults to True.
         """
         async with self._lock:
-            self._logger.info(
+            await to_thread(
+                self._logger.info,
                 model=model,
                 id=id,
                 path=path,
@@ -78,15 +75,15 @@ class AsyncBaseModelLogger():
             )
 
     async def warn(self,
-             id: str = '',
-             name: str = '',
-             label:str = '',
-             msg: str = '',
-             status: str = '',
-             path: str = '',
-             count: int | None = None,
-             value: float | None = None,
-             model: SqlLoggerWriteRecord| None = None,
+                   id: str = '',
+                   name: str = '',
+                   label: str = '',
+                   msg: str = '',
+                   status: str = '',
+                   path: str = '',
+                   count: int | None = None,
+                   value: float | None = None,
+                   model: SqlLoggerRequestRecord | None = None,
                    ) -> None:
         """警告を書き込み
 
@@ -95,28 +92,29 @@ class AsyncBaseModelLogger():
             out (bool, optional): ファイルとして出力する。. Defaults to True.
         """
         async with self._lock:
-            self._logger.warn(
+            await to_thread(
+                self._logger.warn,
                 model=model,
                 id=id,
-                label=label,
                 path=path,
                 name=name,
                 msg=msg,
                 status=status,
                 count=count,
                 value=value,
+                label=label,
             )
 
     async def error(self,
-             id: str = '',
-             name: str = '',
-             label:str = '',
-             msg: str = '',
-             status: str = '',
-             path: str = '',
-             count: int | None = None,
-             value: float | None = None,
-             model: SqlLoggerWriteRecord| None = None,
+                    id: str = '',
+                    name: str = '',
+                    label: str = '',
+                    msg: str = '',
+                    status: str = '',
+                    path: str = '',
+                    count: int | None = None,
+                    value: float | None = None,
+                    model: SqlLoggerRequestRecord | None = None,
                     ) -> None:
         """一般エラーを書き込み
 
@@ -125,28 +123,29 @@ class AsyncBaseModelLogger():
             out (bool, optional): ファイルとして出力する。. Defaults to True.
         """
         async with self._lock:
-            self._logger.error(
+            await to_thread(
+                self._logger.error,
                 model=model,
                 id=id,
                 path=path,
                 name=name,
-                label=label,
                 msg=msg,
                 status=status,
                 count=count,
                 value=value,
+                label=label,
             )
 
     async def critical(self,
-             id: str = '',
-             name: str = '',
-             label:str = '',
-             msg: str = '',
-             status: str = '',
-             path: str = '',
-             count: int | None = None,
-             value: float | None = None,
-             model: SqlLoggerWriteRecord| None = None,
+                       id: str = '',
+                       name: str = '',
+                       label: str = '',
+                       msg: str = '',
+                       status: str = '',
+                       path: str = '',
+                       count: int | None = None,
+                       value: float | None = None,
+                       model: SqlLoggerRequestRecord | None = None,
                        ) -> None:
         """重大エラーを書き込み
 
@@ -155,14 +154,15 @@ class AsyncBaseModelLogger():
             out (bool, optional): ファイルとして出力する。. Defaults to True.
         """
         async with self._lock:
-            self._logger.critical(
+            await to_thread(
+                self._logger.critical,
                 model=model,
                 id=id,
-                label=label,
                 path=path,
                 name=name,
                 msg=msg,
                 status=status,
                 count=count,
                 value=value,
+                label=label,
             )
