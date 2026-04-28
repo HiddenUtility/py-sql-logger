@@ -1,13 +1,15 @@
 from ._sql import (
     SqlLogger,
-    SqlLoggerWriteRecord,
-    SqlLoggerReadRecords,
-    SqlLoggerReadRecord,
+    SqlLoggerRequestRecord,
+    SqlLoggerRecords,
+    SqlLoggerRecord,
+    SqlLogLevel,
 )
 
 __all__ = [
     'SqlLogger',
-    'SqlLoggerWriteRecord',
-    'SqlLoggerReadRecords',
-    'SqlLoggerReadRecord',
+    'SqlLoggerRequestRecord',
+    'SqlLogLevel',
+    'SqlLoggerRecords',
+    'SqlLoggerRecord',
 ]

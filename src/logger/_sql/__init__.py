@@ -2,6 +2,7 @@ from ._logger import (
     SqlLogger,
     SqlLoggerRequestRecord,
     SqlLoggerRecords,
+    SqlLoggerRecord,
     SqlLogLevel,
 )
 
@@ -12,7 +13,7 @@ from ._async_logging import (
 __all__ = [
     'SqlLogger',
     'SqlLoggerRequestRecord',
-    'SqlLoggerRecords',
     'SqlLogLevel',
-    'AsyncSqlLogger'
+    'SqlLoggerRecords',
+    'SqlLoggerRecord',
 ]
