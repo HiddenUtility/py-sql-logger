@@ -105,7 +105,7 @@ class SqlLogger():
                 count=count,
                 value=value,
             )
-        self.write(model,
+        self._write_for_req(model,
                    level=SqlLogLevel.INFO,
                    )
 
@@ -137,7 +137,7 @@ class SqlLogger():
                 count=count,
                 value=value,
             )
-        self.write(model,
+        self._write_for_req(model,
                    level=SqlLogLevel.WARN,
                    )
 
@@ -169,7 +169,7 @@ class SqlLogger():
                 count=count,
                 value=value,
             )
-        self.write(model,
+        self._write_for_req(model,
                    level=SqlLogLevel.ERROR,
                    )
 
@@ -201,30 +201,37 @@ class SqlLogger():
                 count=count,
                 value=value,
             )
-        self.write(model,
-                   level=SqlLogLevel.CRIT,
-                   )
+        self._write_for_req(
+            model,
+            level=SqlLogLevel.CRIT,
+            )
 
-    def write(self,
+    def _write_for_req(self,
               model: SqlLoggerRequestRecord,
               level=SqlLogLevel.INFO,
               ) -> None:
 
-        query = self.generate_insert_query(model=model, level=level)
-        self.commit([query])
+        query = self._conv_rec(model=model, level=level)
+        self._commit([query])
 
-    def generate_insert_query(self,
-                              id: str = '',
-                              name: str = '',
-                              label: str = '',
-                              msg: str = '',
-                              status: str = '',
-                              path: str = '',
-                              count: int | None = None,
-                              value: float | None = None,
-                              model: SqlLoggerRequestRecord | None = None,
-                              level=SqlLogLevel.INFO,
-                              ) -> str:
+    def write(self,
+              recs: list[SqlLoggerRecord],
+              ) -> None:
+        queries = [self._generate_query(rec) for rec in recs]
+        self._commit(queries)
+
+    def _conv_rec(self,
+                    id: str = '',
+                    name: str = '',
+                    label: str = '',
+                    msg: str = '',
+                    status: str = '',
+                    path: str = '',
+                    count: int | None = None,
+                    value: float | None = None,
+                    model: SqlLoggerRequestRecord | None = None,
+                    level=SqlLogLevel.INFO,
+                    ) -> str:
         if model is None:
             model = SqlLoggerRequestRecord(
                 id=id,
@@ -236,15 +243,20 @@ class SqlLogger():
                 count=count,
                 value=value,
             )
+
         model = SqlLoggerRecord(
             timestamp=datetime.now(),
             level=level.value,
             **model.model_dump()
         )
-        if self._debug:
-            pprint(model.model_dump())
+        return self._generate_query(model)
 
-        query = f'''
+    def _generate_query(self,rec:SqlLoggerRecord) -> str:
+
+        if self._debug:
+            pprint(rec.model_dump())
+
+        return f'''
 INSERT INTO logs (
     timestamp,
     level,
@@ -258,33 +270,27 @@ INSERT INTO logs (
     msg
 )
 VALUES (
-    '{model.timestamp}',
-    '{model.level}',
-    {model.count if model.count is not None else 'NULL'},
-    {model.value if model.value is not None else 'NULL'},
-    '{model.id}',
-    '{model.status}',
-    '{model.name}',
-    '{model.label}',
-    '{model.path}',
-    '{model.msg}'
+    '{rec.timestamp}',
+    '{rec.level}',
+    {rec.count if rec.count is not None else 'NULL'},
+    {rec.value if rec.value is not None else 'NULL'},
+    '{rec.id}',
+    '{rec.status}',
+    '{rec.name}',
+    '{rec.label}',
+    '{rec.path}',
+    '{rec.msg}'
 );
                 '''
-
-        return query
 
     def del_old_logs(self, days=0):
         if days <= 0:
             return
         border = datetime.now() - timedelta(days=days)
         query = f"DELETE FROM logs WHERE timestamp < '{border}'"
-        self.commit([query])
+        self._commit([query])
 
-    def commit(self, queries: list[str]):
-        """自分でクエリを作って更新する
-        所詮loggerなのでこれが原因で止めたくない
-
-        """
+    def _commit(self, queries: list[str]):
         try:
             with sqlite3.connect(self._dest) as conn:
                 cur = conn.cursor()
