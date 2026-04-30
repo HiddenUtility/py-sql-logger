@@ -4,6 +4,7 @@ from ._sql import (
     SqlLoggerRecords,
     SqlLoggerRecord,
     SqlLogLevel,
+    AsyncSqlLogger,
 )
 
 __all__ = [
@@ -12,4 +13,5 @@ __all__ = [
     'SqlLogLevel',
     'SqlLoggerRecords',
     'SqlLoggerRecord',
+    'AsyncSqlLogger',
 ]
